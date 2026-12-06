@@ -1,0 +1,5 @@
+* text=auto
+*.bin binary
+*.xy binary
+*.xyz binary
+*.gz binary

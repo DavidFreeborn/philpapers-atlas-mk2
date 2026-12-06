@@ -1,0 +1,108 @@
+/* Mk2 uses the original Atlas palette, typography, brand, tabs and lens controls. */
+.mk2 {display:flex;flex-direction:column}
+.mk2 [hidden] {display:none!important}
+.mk2 .atlas-header {flex:none;grid-template-columns:minmax(200px, .8fr) minmax(290px,1.8fr) minmax(260px,1fr)}
+.atlas-brand small {color:var(--muted);font-weight:450;font-size:.84em;margin-left:3px}
+.mk2 .atlas-tabs {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.mk2 .atlas-tabs button {padding:0 12px}
+.mk2 button {cursor:pointer}
+.mk2 button:disabled {opacity:.5;cursor:default}
+.mk2 button:focus-visible,.mk2 :is(input,select,summary,canvas):focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
+.work {position:relative;display:flex;min-height:0;flex:1;overflow:hidden}
+.library,.inspector {background:var(--panel);color:var(--ink)}
+.library {width:clamp(295px,25vw,375px);flex:none;padding:14px 13px 0;display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line)}
+.library .lens-controls {padding:0 3px 9px;margin:0 0 9px}
+.library .lens-controls:first-child {border-bottom:0;padding-bottom:0}
+.lens-control-heading {margin-bottom:4px}
+.library .fold,.inspector button,.feature-find input,.count-control input,.more,.navigation button,.maphead button,.map-status button,.searchbox select,.searchbox form>button,.found .close,.neighbour-controls input {
+  color:var(--ink);background:var(--control);border:1px solid var(--line);border-radius:4px;font:inherit}
+.library .fold {min-width:30px;height:28px;font-size:18px;line-height:1}
+.library .check {display:flex;align-items:center;gap:7px;margin:8px 0;font-size:13px;color:var(--muted)}
+.check input {accent-color:var(--accent)}
+.feature-find {margin:0 4px 8px;color:var(--muted);font-size:14px}
+.feature-find summary,.selected-groups summary {cursor:pointer}
+.feature-find input {width:100%;padding:7px 9px;margin:5px 0 0}
+.group-list {flex:1;min-height:72px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#45485a transparent}
+.group-entry {width:100%;display:grid;grid-template-columns:10px minmax(0,1fr) 16px;align-items:center;gap:8px;text-align:left;padding:7px;border:0;border-radius:4px;background:transparent;color:#d9dae3;font-size:14px;line-height:1.25}
+.group-entry b {font-size:14px;color:var(--muted);text-align:center;font-weight:450}
+.group-entry small,.inspector small,.map-status small,.hit small {display:block;color:var(--muted);font-size:12px}
+.group-entry small {margin-top:3px;font-variant-numeric:tabular-nums}
+.group-entry:hover,.mk2 .hit:hover,.paper-list button:hover,.maphead button:hover,.navigation button:hover,.feature-actions button:hover {background:#2a2d3b}
+.group-entry.active {background:#343848;box-shadow:inset 2px 0 #bac7e8;color:white}
+.map-status {flex:none;border-top:1px solid var(--line);margin:6px -13px 0;padding:9px 16px;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.map-status button {display:block;margin-top:4px;padding:3px 8px}
+.scale {display:inline-block;width:38px;height:7px;margin:0 5px;vertical-align:middle;background:linear-gradient(to right,#ffe88b,#eb574b)}
+.more {width:100%;padding:8px;margin:6px 0}
+.plot {position:relative;min-width:0;flex:1;background:var(--background)}
+.plot canvas {width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.plot canvas:active {cursor:grabbing}
+.navigation,.maphead {position:absolute;left:14px;display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100% - 28px)}
+.navigation {bottom:14px}.maphead {top:14px}.seg {display:inline-flex}
+.navigation button,.maphead button {min-height:35px;padding:5px 9px;background:#1c1e29;font-size:13px}
+.maphead .seg button {border-radius:0}.seg button:first-child {border-radius:4px 0 0 4px}.seg button:last-child {border-radius:0 4px 4px 0}
+.seg button[aria-pressed=true],.feature-actions button[aria-pressed=true] {background:#383c4e;color:white}
+.map-error {position:absolute;top:20%;left:6%;right:6%;padding:12px;background:var(--panel)}
+.inspector {position:absolute;right:0;top:0;bottom:0;width:clamp(315px,25vw,375px);z-index:5;border-left:1px solid var(--line);padding:17px;overflow:auto;overscroll-behavior:contain}
+.inspector h2,.methods h2 {font-size:22px;line-height:1.2;margin:12px 0;font-weight:600}
+.inspector h3,.methods h3 {font-size:16px;font-weight:590;margin:20px 0 7px}
+.inspector p,.methods p {line-height:1.5}
+.inspector button {padding:7px 10px;max-width:100%}
+.inspector .close,.found .close {float:right;width:32px;height:32px;line-height:1;padding:0;font-size:20px}
+.actions,.distribution,.neighbour-controls {display:flex;align-items:center;gap:8px;justify-content:space-between}
+.distribution {font-size:13px;border-bottom:1px solid var(--line);padding:6px 0}.distribution b {font-variant-numeric:tabular-nums}
+.actions a,.methods a {color:var(--accent)}
+.mk2 .hit,.paper-list button {display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 3px;font-size:14px;line-height:1.35;color:var(--ink)}
+.feature-actions {display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.feature-actions button {width:100%;min-height:37px;text-align:center}
+.count-control {display:flex;gap:8px;align-items:center;font-size:14px;font-weight:550}
+.count-control input,.neighbour-controls input {width:84px;min-height:36px;padding:5px 8px}
+.neighbour-controls {align-items:end;justify-content:start;margin:9px 0}
+.neighbour-controls label {display:grid;font-size:13px}
+.inspector details {border-top:1px solid var(--line);padding-top:9px;margin-top:12px}
+.excerpt {max-height:45vh;overflow:auto;white-space:pre-wrap}
+.paper-list {padding-left:22px}.muted {color:var(--muted)}
+.searchbox {position:relative;min-width:0}
+.searchbox form {height:42px;display:flex;align-items:stretch;background:var(--panel);border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.searchbox input {flex:1;min-width:0;border:0;background:transparent;color:var(--ink);padding:0 12px;font-size:14px}
+.searchbox select,.searchbox form>button {border:0;border-left:1px solid var(--line);border-radius:0;padding:0 8px;background:transparent;font-size:13px}
+.searchbox option {background:var(--panel);color:var(--ink)}
+.found {position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:60;max-height:62vh;overflow:auto;padding:9px;background:var(--panel);border:1px solid var(--line);border-radius:4px}
+.found p {margin:7px}.methods {flex:1;overflow:auto;max-width:820px;margin:0 auto;padding:22px}
+.mk2 .review-associations {min-height:0;flex:1}
+.boot {padding:24px}
+@media(max-width:1000px){.mk2 .atlas-header {grid-template-columns:auto minmax(200px,1fr) auto;gap:10px}.mk2 .atlas-tabs button{padding:0 7px}}
+@media(max-width:800px){
+  .mk2 .atlas-header {position:relative;display:grid;height:auto;min-height:0;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:8px 10px}
+  .mk2 .atlas-brand {min-width:0}.mk2 .atlas-brand strong {font-size:14px}.mk2 .brand-mark {width:23px;height:23px}
+  .mk2 .header-actions {grid-column:2;grid-row:1}.mk2 .atlas-tabs button {min-height:34px;padding:0 6px;font-size:12px}
+  .searchbox {grid-column:1/-1;grid-row:2}.searchbox form {height:37px}
+  .library,.inspector {position:absolute;inset:0 auto 0 0;width:min(350px,calc(100% - 38px));z-index:6}
+  .inspector {inset:0 0 0 auto;z-index:5;width:min(355px,calc(100% - 30px))}
+  .group-entry {min-height:44px}.feature-actions button {min-height:44px}
+  .navigation,.maphead {left:9px;max-width:calc(100% - 18px)}.navigation {bottom:9px}.maphead {top:9px}
+}
+@media(max-height:540px){.library {overflow:auto}.group-list {min-height:140px;flex:1 0 140px}.library .panel-heading {min-height:24px}.inspector{padding:12px}}
+@media(max-width:440px){.mk2 .atlas-header {column-gap:4px}.mk2 .atlas-brand {gap:5px}.mk2 .atlas-brand strong {font-size:13px}.mk2 .atlas-tabs button {font-size:11px;padding:0 4px}}
+
+
+.assignment {padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+
+.windowed {overflow-anchor:none}
+.windowed .group-entry {height:56px;overflow:hidden}
+.windowed .group-entry>span {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+
+.current-assignment {border-left:2px solid var(--accent);margin:10px 0 12px;padding:4px 10px;background:var(--control)}
+.current-assignment strong {display:flex;align-items:center;gap:7px;font-size:15px;line-height:1.4}
+.current-assignment .cluster-swatch {flex:none}
+.current-assignment small {margin-bottom:3px}
+.mk2 .mk2-hover {display:flex;max-width:min(275px,60%);transform:translate(12px,calc(-100% - 6px));z-index:3}
+.mk2 .mk2-hover.left {transform:translate(calc(-100% - 12px),calc(-100% - 6px))}
+.mk2 .mk2-hover.below {transform:translate(12px,8px)}
+.mk2 .mk2-hover.left.below {transform:translate(calc(-100% - 12px),8px)}
+.mk2 .hover-marker {z-index:2}
+.external-example {display:block;padding:8px 2px;border-bottom:1px solid var(--line);color:var(--ink);font-size:14px}
+.external-example small {color:var(--muted)}
+.mk2 .inspect-selected {font-size:14px;text-align:left;padding:3px 0;flex:1}
+.feature-origin {color:var(--muted);font-size:13px}
+
+.methods-permalink{float:right;margin:8px 0 8px 12px;font-size:13px}.method-references li+li{margin-top:10px}.method-references{padding-left:1.6em}
