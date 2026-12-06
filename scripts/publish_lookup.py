@@ -62,6 +62,26 @@ def publish_paths(repo,slug,branch,paths):
     git('push','origin',branch)
 
 
+def install_website_file(site, build, name):
+    target=site/SITE_DIR/name
+    target.parent.mkdir(parents=True,exist_ok=True)
+    if name!=Path('index.html'):
+        shutil.copy2(build/name,target)
+        return
+    shell=(site/'src/styles/tool-shell.css').read_text(encoding='utf8').strip()
+    font='@font-face{font-family:"EB Garamond";src:url("/fonts/eb-garamond/eb-garamond-v33-normal-latin.woff2") format("woff2");font-display:swap}'
+    layout="""/* Tool-specific styles */
+body{display:flex;flex-direction:column;height:100dvh}
+body>.tool-navigation{flex:none;min-height:32px;padding:0 16px}
+body>.tool-navigation a{font:16px/1.4 var(--tool-serif)}
+#root{flex:1;min-height:0}.mk2.atlas-app{height:100%;min-height:0}
+.mk2 .correlation-workspace{height:auto;min-height:0;flex:1}"""
+    head=f'<style id="tool-shell">{font}\n{shell}\n{layout}</style>'
+    nav='<nav class="tool-navigation" aria-label="Interactive tools"><a href="/fun/">← Back to Interactive Tools</a></nav>'
+    html=(build/name).read_text(encoding='utf8')
+    target.write_text(html.replace('</head>',head+'</head>').replace('<body>','<body>'+nav),encoding='utf8')
+
+
 def main(site):
     release=release_files()
     if not release:
@@ -72,11 +92,9 @@ def main(site):
     manifest,indexes,files=release
     subprocess.run([sys.executable,'tests/validate_snapshot.py'],cwd=ROOT,check=True)
     for name in files:
-        target=site/SITE_DIR/name
-        target.parent.mkdir(parents=True,exist_ok=True)
-        shutil.copy2(ROOT/'dist'/name,target)
+        install_website_file(site,ROOT/'dist',name)
     npm=shutil.which('npm.cmd' if os.name=='nt' else 'npm')
-    for script in ('build','seo:audit','validate'):
+    for script in ('build','test:tools','seo:audit','validate'):
         subprocess.run([npm,'run',script],cwd=site,check=True)
     publish_paths(ROOT,'philpapers-atlas-mk2','main',[Path('public')/MANIFEST.parent/f for f in indexes])
     publish_paths(site,'davidpeterwallisfreeborn.com','master',[SITE_DIR/name for name in files])
