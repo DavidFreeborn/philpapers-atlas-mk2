@@ -2,10 +2,13 @@ import {termsFor,titleReference} from './titleTerms';
 import {json,rankedExamples,type Dataset,type Feature,type FeatureDetail} from './data';
 import {readLookup} from './lookups';
 
-export type FeatureInfo={detail:FeatureDetail;name:string;terms:string[];available:number;mapped:number};
+export type FeatureInfo={detail:FeatureDetail;name:string;terms:string[];available:number;mapped:number;language?:Feature['language']};
 const provisional=new Map<string,FeatureInfo>();
 const shards=new Map<string,Promise<Record<string,FeatureDetail>>>();
-export const featureName=(item:Feature)=>item.terms.length?item.terms.join(' · '):item.chunk<0?(item.label||'Feature #'+item.id):item.exampleTitle?'Example · '+item.exampleTitle:'Feature #'+item.id;
+export function featureName(item:Feature){
+  const name=item.terms.length?item.terms.join(' · '):item.chunk<0?(item.label||'Feature #'+item.id):item.exampleTitle?'Example · '+item.exampleTitle:'Feature #'+item.id;
+  return name+(item.language?.suffix??'');
+}
 export function scoresFor(detail:FeatureDetail,count:number,n:number){
   const scores=new Map<number,number>();
   for(const ex of rankedExamples(detail,count)){
@@ -40,7 +43,7 @@ export async function loadFeature(ds:Dataset,id:number):Promise<FeatureInfo>{
   const detail=records[id];
   if(!detail||detail.id!==id||detail.dataset!==ds.name||detail.top.length!==detail.emb_rows.length)
     throw Error('The local feature index and example records disagree.');
-  return {detail,name:featureName(item),terms:item.terms,available:item.available,mapped:item.mapped};
+  return {detail,name:featureName(item),terms:item.terms,available:item.available,mapped:item.mapped,language:item.language};
 }
 
 export function exampleUrl(id:string){

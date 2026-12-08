@@ -26,6 +26,10 @@ Selecting a group also samples up to six titles at evenly spaced positions among
 
 ## Build and data
 
+Language qualifiers use the full indexed title list for each cluster. The inspector gives the number of titles classified, each named language’s share and the corresponding atlas-wide share. A plain qualifier covers at least 75% of classified titles. A mixed group can carry a qualifier such as “many Chinese titles”. The same comparison is available for SAE features with fully mapped local example lists. Evidence concerns the written title or supplied opening line. A translated title, shared author or journal can influence the result.
+
+To reproduce the language audit alone, install the two detector packages pinned in `requirements.txt` (tested with Python 3.10) and run `python scripts/title_languages.py` from the Mk2 folder. It reads the current local lookup manifest and assignments. It uses the bundled fastText model at score 0.70 or higher, with an agreeing reliable CLD2 result covering at least 80% of the text. The methodology page gives the group thresholds. The compressed results are linked from `public/data/lookups/manifest.json` and are regenerated when the lookup index is packed.
+
 Use Node 22.13+ and Python 3.10+. The bundled snapshot is sufficient for a local build.
 
 ```powershell
@@ -43,5 +47,7 @@ To regenerate the whole snapshot, install `requirements.txt` and run `python scr
 `python scripts/pack_lookup.py` builds the compressed paper index, the feature catalogue and shards of up to 64 example lists. Only a complete, validated set gets a new manifest. For a single end-to-end local refresh, run `python scripts/refresh_lookup.py`. It collects and packs the indexes, verifies the data and runs the offline Chrome checks on a staged build before switching the local site to the new version. The label and projection code is in `scripts/derive.py`. The feature descriptors use `app/rankTerms.ts` and the reference frequencies from `scripts/title_vocabulary.py`.
 
 ## Verification
+
+For an interim release with records still being indexed, run `python tests/validate_snapshot.py --allow-pending`. This checks the pending markers, row alignment, lookup hashes, language-audit totals and every available feature shard. The default check below requires a complete index.
 
 Run `python tests/validate_snapshot.py` to check row alignment, membership counts, label evidence, three-dimensional coordinates, associations and every local SAE feature, content hash and paper ID. With the local server running and Chrome installed, run `node tests/browser.cjs` to test the rendered WebGL map, first-hover titles, offline feature browsing across all 14 catalogues, camera stability, keyboard controls, feature limits, cross-lens selections, retrieval, comparisons and responsive layouts.

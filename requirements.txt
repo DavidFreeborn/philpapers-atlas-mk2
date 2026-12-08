@@ -2,3 +2,5 @@ numpy
 scipy
 requests
 pyarrow
+fast-langdetect==1.2.0
+pycld2==0.42

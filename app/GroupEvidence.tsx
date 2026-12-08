@@ -18,6 +18,7 @@ export function GroupEvidence({group,rows,papers,open}:{group:Group;rows:number[
     return ()=>{active=false}
   },[members,papers,attempt]);
   return <section><h3>Label evidence</h3>
+    {group.language&&<p><b>Title language.</b> {group.language.description}</p>}
     {group.tagged!==undefined&&<p>{fmt(group.tagged)} of {fmt(group.count)} papers have informative subject tags.{group.terms?.length?' Leading terms: '+group.terms.join(' · ')+'.':''}</p>}
     {group.context&&<p>Broader subject context comes from overlapping Dewey assignments. {fmt(group.context.n)} of {fmt(group.count)} members fall in {group.context.lens.slice(1)}-way cluster #{group.context.id}.</p>}
     {terms?.length?<p><b>Title TF–IDF</b> · {terms.join(' · ')}</p>:terms&&<p>The sampled titles share no distinctive term.</p>}

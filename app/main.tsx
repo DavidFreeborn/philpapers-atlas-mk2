@@ -7,6 +7,7 @@ import GroupList from './GroupList';
 import FeatureRow from './FeatureRow';
 import {featureName,loadFeature,scoresFor,exampleUrl,type FeatureInfo} from './features';
 import {GroupEvidence,sample} from './GroupEvidence';
+import {languageNote} from './titleLanguages';
 import {PaperView,Search} from './Inspector';
 import {bytes,colour,fmt,heat,json,muted,ranked,rankedExamples,type Catalog,type Dataset,type Feature,type Group,type Selection} from './data';
 import {loadLookups,displayTitle,type PaperIndex} from './lookups';
@@ -23,10 +24,23 @@ async function load():Promise<Snapshot>{
       [lens.id,new Int16Array(await bytes(lens.id+'.bin'))] as const));
     return {catalog,labels:Object.fromEntries(entries)};
   });
-  const [{catalog,labels},{papers,sets},dew,nem,joint]=await Promise.all([
+  const [{catalog,labels},{papers,sets,languages},dew,nem,joint]=await Promise.all([
     catalogAndLabels,loadLookups(),bytes('dewey.xy'),bytes('nemotron.xy'),bytes('joint.xyz')
   ]);
   if(papers.length!==catalog.n||dew.byteLength!==8*catalog.n||nem.byteLength!==dew.byteLength||joint.byteLength!==12*catalog.n||Object.values(labels).some(a=>a.length!==catalog.n))throw Error('Inconsistent snapshot row counts');
+  if(languages){
+    for(const lens of catalog.lenses)for(const group of lens.clusters){
+      const evidence=languages.clusters[lens.id]?.[group.id];
+      if(evidence){
+        group.language=languageNote(evidence,languages);
+        group.label+=group.language.suffix;
+      }
+    }
+    for(const set of sets)for(const item of set.latents){
+      const evidence=languages.features[set.name]?.[item.id];
+      if(evidence)item.language=languageNote(evidence,languages);
+    }
+  }
   return {catalog,sets,papers,positions:{dewey:new Float32Array(dew),nemotron:new Float32Array(nem),joint:new Float32Array(joint)},labels}
 }
 function Boot(){const [snapshot,set]=useState<Snapshot>(),[err,fail]=useState('');
@@ -224,6 +238,7 @@ function Atlas({data}:{data:Snapshot}){
         {inspect==='feature'&&<><p className="eyebrow">SAE feature</p><h2>{feature?.name??openingName}</h2>{busy&&<p role="status">Loading examples…</p>}{error&&<p role="alert">{error}</p>}
           {feature&&detail&&<><p>{detail.dataset} · #{detail.id}{checkedFeature?' · selected':''}</p>
             <p className="feature-origin">{feature.terms.length?'Descriptor from recurring terms in the supplied titles. ':''}Source label: <b>{detail.label}</b>{sharedLabel>1?' ('+fmt(sharedLabel)+' features in this catalogue)':''}.</p>
+            {feature.language&&<p><b>Language of the supplied examples.</b> {feature.language.description}</p>}
             {candidates&&<details className="feature-candidates"><summary>Source label evidence</summary>{!!candidates.title_ngrams?.length&&<p>Title candidates · {candidates.title_ngrams.join(' · ')}</p>}{candidates.subject_area&&<p>Candidate subject · {candidates.subject_area}</p>}</details>}
             {feature.available>0&&<label className="count-control">Top examples<input type="number" min="1" max={feature.available} step="1" aria-invalid={!validCount} aria-describedby="example-coverage" value={topCount} onChange={e=>changeCount(e.target.value)} onBlur={()=>setCount(String(applied))}/></label>}
             <p id="example-coverage">{fmt(examples.length)} of {fmt(feature.available)} supplied examples, highest activation first. {feature.mapped?fmt([...featureRows.keys()].filter(i=>Number.isFinite(points[dims*i])).length)+' appear in this view.':'The source supplies no atlas rows for these examples.'}</p>

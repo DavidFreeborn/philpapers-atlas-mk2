@@ -1,9 +1,10 @@
 import type { AssociationLens } from './associationAnalysis';
+import type { LanguageNote } from './titleLanguages';
 
-export type Lens = Omit<AssociationLens,'clusters'> & {shortLabel:string;clusters:(AssociationLens['clusters'][number] & {tagged?:number;terms?:string[];context?:{lens:string;id:number;n:number}})[]};
+export type Lens = Omit<AssociationLens,'clusters'> & {shortLabel:string;clusters:(AssociationLens['clusters'][number] & {language?:LanguageNote;tagged?:number;terms?:string[];context?:{lens:string;id:number;n:number}})[]};
 export type Group = Lens['clusters'][number];
 export type Catalog = { n:number; nem:number; date:string; jointVariance:number; homeBounds:Record<string,number[][]>; tagged:number; lenses:Lens[] };
-export type Feature = {id:number;label:string;n_docs:number;terms:string[];exampleTitle?:string;available:number;mapped:number;chunk:number};
+export type Feature = {id:number;label:string;n_docs:number;terms:string[];exampleTitle?:string;available:number;mapped:number;chunk:number;language?:LanguageNote};
 export type Dataset = {name:string;layer:string;latents:Feature[];bundled:number[];chunks:string[];fvu?:number};
 export type Example = {id:string;t:string;act:number};
 type LabelCandidates={title_ngrams?:string[];subject_area?:string};

@@ -10,6 +10,9 @@ from copy import deepcopy
 from pathlib import Path
 import numpy as np
 D=Path(__file__).resolve().parents[1]/'public'/'data'
+ALLOW_PENDING = '--allow-pending' in sys.argv
+if ALLOW_PENDING:
+    sys.argv.remove('--allow-pending')
 class SnapshotTest(unittest.TestCase):
     def test_rows(self):
         cat=json.loads((D/'catalog.json').read_text(encoding='utf-8'))
@@ -101,9 +104,27 @@ class SnapshotTest(unittest.TestCase):
         expected = json.loads((D / 'catalog.json').read_text(encoding='utf8'))['n']
         self.assertEqual(len(papers), expected)
         self.assertEqual(manifest['paperCount'], expected)
-        self.assertTrue(all(isinstance(doc,str) and doc and isinstance(title,str) for doc,title in papers))
-        self.assertEqual(len(set(doc for doc,_ in papers)),expected)
-        self.assertFalse(any(title.lower() in ('(no title)','[no title]') for _,title in papers))
+        known_ids = set()
+        for entry in papers:
+            if ALLOW_PENDING and len(entry) == 3:
+                doc, title, flag = entry
+                self.assertIs(type(flag), int)
+                self.assertEqual((title, flag), ('', 1))
+            else:
+                self.assertEqual(len(entry), 2, 'Pending paper in a complete-index check')
+                doc, title = entry
+                self.assertTrue(doc)
+            self.assertIsInstance(doc, str)
+            self.assertIsInstance(title, str)
+            self.assertNotIn(title.lower(), ('(no title)', '[no title]'))
+            if doc:
+                self.assertNotIn(doc, known_ids)
+                known_ids.add(doc)
+        language = asset(manifest['languages'])
+        self.assertEqual(language['total'], expected)
+        self.assertEqual(language['titled'], sum(bool(row[1]) for row in papers))
+        self.assertEqual(language['known'], sum(language['corpus'].values()))
+        self.assertTrue(0 < language['known'] <= language['titled'])
         source_sets = json.loads((D / 'features.json').read_text(encoding='utf8'))
         sets = asset(manifest['catalog'])
         self.assertEqual([s['name'] for s in sets], [s['name'] for s in source_sets])
@@ -113,6 +134,8 @@ class SnapshotTest(unittest.TestCase):
             self.assertEqual(list(features),[f['id'] for f in original['latents']])
             visited = set()
             for chunk,file in enumerate(ds['chunks']):
+                if ALLOW_PENDING and file == '':
+                    continue
                 for record in asset(file).values():
                     item = features[record['id']]
                     self.assertNotIn(record['id'],visited)
@@ -131,6 +154,9 @@ class SnapshotTest(unittest.TestCase):
                     self.assertEqual(item['mapped'],len(mapped))
                     self.assertEqual(item['available'],len(record['top']))
                     self.assertIsInstance(item['terms'],list)
-            self.assertEqual(visited, set(features))
+            pending = {i for i,f in features.items() if f['chunk'] == -1} if ALLOW_PENDING else set()
+            for i in pending:
+                self.assertEqual((features[i]['mapped'], features[i]['available'], features[i]['terms']), (-1, 0, []))
+            self.assertEqual(visited, set(features) - pending)
 
 if __name__=='__main__': unittest.main()

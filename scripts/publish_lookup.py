@@ -33,6 +33,8 @@ def release_files():
         if len(papers) != manifest['paperCount'] or any(len(row)!=2 or not row[0] for row in papers):
             return None
         indexes = {manifest['papers'],manifest['catalog'],'manifest.json'}
+        if 'languages' in manifest:
+            indexes.add(manifest['languages'])
         indexes.update(f for ds in sets for f in ds['chunks'])
         names = {p.relative_to(public) for p in public.rglob('*') if p.is_file() and folder not in p.parents}
         names.update(MANIFEST.parent/f for f in indexes)
